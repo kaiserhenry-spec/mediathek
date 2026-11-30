@@ -18,16 +18,26 @@
 </style>
 </head>
 <body>
-<div id="bar"><button id="back" onclick="history.back()">← Zurück zur Mediathek</button><span id="t"></span></div>
+<div id="bar"><button id="back" onclick="goBack()">← Zurück zur Mediathek</button><span id="t"></span></div>
 <div id="wrap"><div id="player"></div></div>
 <div id="msg"><div>Dieser Trailer darf hier leider nicht abgespielt werden.</div>
-  <button id="back2" onclick="history.back()" style="font-size:18px;font-weight:600;color:#fff;background:#e50914;border:0;border-radius:8px;padding:12px 22px">← Zurück zur Mediathek</button></div>
+  <button id="back2" onclick="goBack()" style="font-size:18px;font-weight:600;color:#fff;background:#e50914;border:0;border-radius:8px;padding:12px 22px">← Zurück zur Mediathek</button></div>
 <script>
   var p = new URLSearchParams(location.search);
   var ids = (p.get('v') || '').split(',').filter(function (x) { return /^[A-Za-z0-9_-]{11}$/.test(x); });
   var title = p.get('t') || '';
   document.getElementById('t').textContent = title;
   var n = 0, player = null;
+  var newTab = history.length <= 1;
+  if (newTab) { document.getElementById('back').textContent = '✕ Trailer schließen'; document.getElementById('back2').textContent = '✕ Trailer schließen'; }
+  function hint() {
+    if (player && player.pauseVideo) { try { player.pauseVideo(); } catch (x) {} }
+    document.getElementById('t').textContent = newTab ? 'Bitte diesen Tab schließen – die Mediathek ist im anderen Tab noch offen.' : 'Bitte den Zurück-Pfeil des Browsers benutzen.';
+  }
+  function goBack() {
+    if (newTab) { window.close(); } else { history.back(); }
+    setTimeout(hint, 700);   /* falls der Browser das nicht erlaubt */
+  }
 
   function fail() {
     document.getElementById('wrap').style.display = 'none';
